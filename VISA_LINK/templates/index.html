@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisaLink Payments | Sandbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="layout">
+    <section class="panel hero">
+      <p class="eyebrow">FLORYCELL Y MAS </p>
+      <h1>PASARELA DE PAGOS</h1>
+    </section>
+
+    <section class="panel form-panel">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('pay') }}" method="post" class="payment-form">
+        <label>
+          Correo del pagador
+          <input type="email" name="payer_email" placeholder="cliente@email.com" required />
+        </label>
+
+        <label>
+          Nombre del titular
+          <input type="text" name="cardholder_name" placeholder="Como aparece en la tarjeta" required />
+        </label>
+
+        <label>
+          Numero de tarjeta
+          <input type="text" name="card_number" inputmode="numeric" minlength="13" maxlength="19" placeholder="4111111111111111" required />
+        </label>
+
+        <div class="row-3">
+          <label>
+            MM
+            <input type="text" name="exp_month" maxlength="2" placeholder="08" required />
+          </label>
+          <label>
+            AA
+            <input type="text" name="exp_year" maxlength="2" placeholder="28" required />
+          </label>
+          <label>
+            Monto (USD)
+            <input type="number" step="0.01" min="0.01" name="amount" placeholder="49.99" required />
+          </label>
+        </div>
+
+        <button type="submit">Pagar ahora</button>
+      </form>
+    </section>
+
+    <section class="panel ledger">
+      <h2>Ultimas transacciones</h2>
+      {% if payments %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Monto</th>
+                <th>Email</th>
+                <th>Tarjeta</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in payments %}
+              <tr>
+                <td class="mono">{{ p.transaction_id }}</td>
+                <td>${{ p.amount }} {{ p.currency }}</td>
+                <td>{{ p.payer_email }}</td>
+                <td>{{ p.card_brand }} ****{{ p.card_last4 }}</td>
+                <td><span class="badge">{{ p.status }}</span></td>
+                <td>{{ p.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="empty">Aun no hay pagos registrados.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
